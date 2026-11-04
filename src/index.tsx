@@ -61,6 +61,18 @@ const CORNERS: { data: Corner; label: string }[] = [
   { data: "bottom-left", label: "Bottom left" },
   { data: "bottom-right", label: "Bottom right" },
 ];
+// Toasts only fit a few words.
+const TOAST_REASONS: Record<string, string> = {
+  "source-closed": "The app closed",
+  "capture-busy": "Another app took over the capture",
+  "gamescope-stream-missing": "Capture stream unavailable",
+  "stream-error": "The capture stream failed",
+  "unsupported-format": "Unsupported video format",
+  "shared-memory-failed": "Could not allocate video memory",
+  "display-closed": "The display session ended",
+  "pipewire-lost": "Lost connection to PipeWire",
+  "helper-exited": "The capture helper stopped",
+};
 const STOP_REASONS: Record<string, string> = {
   "source-closed": "The Picture in Picture app closed",
   "capture-busy": "Another app started using the capture stream (for example Steam Game Recording)",
@@ -368,9 +380,7 @@ export default definePlugin(() => {
   const onClosed = ({ reason, service }: { reason: string; service: string | null }) =>
     toaster.toast({
       title: "Picture in Picture closed",
-      body: service
-        ? `${service} started using Gamescope's capture stream`
-        : STOP_REASONS[reason] ?? `Stopped: ${reason}`,
+      body: service ? `${service.replace(/\.service$/, "")} took over the capture` : TOAST_REASONS[reason] ?? reason,
     });
   addEventListener("floater_closed", onClosed);
   return {

@@ -310,6 +310,7 @@ class Plugin:
         self._helper = None
         self._paused_services = []
         self._busy_service = None
+        self._reader_lookup = None
         self._muted_appid = None
         self._state = {"active": False, "appid": None, "visible": False, "streaming": False,
                        "reason": None, "stats": None}
@@ -406,6 +407,10 @@ class Plugin:
                 asyncio.create_task(self._restore_services())
                 asyncio.create_task(self._restore_audio())
                 asyncio.create_task(self._announce_closed(reason, event.get("node")))
+        elif kind == "reader":
+            # Look it up before it can reconnect under a new node while the helper drains.
+            self._reader_lookup = asyncio.create_task(self._reader_service(event.get("node")))
+            return
         elif kind == "error":
             decky.logger.error("helper error: %s", event.get("message"))
             return
@@ -415,7 +420,10 @@ class Plugin:
 
     async def _announce_closed(self, reason, node):
         """Tell the frontend why Picture in Picture closed without the user closing it."""
-        service = await self._reader_service(node) if reason == "capture-busy" else None
+        service = None
+        if reason == "capture-busy":
+            lookup, self._reader_lookup = self._reader_lookup, None
+            service = await lookup if lookup is not None else await self._reader_service(node)
         try:
             await decky.emit("floater_closed", {"reason": reason, "service": service})
         except Exception as error:

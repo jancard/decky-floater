@@ -707,6 +707,13 @@ static void emit_busy(struct helper *helper)
     emit("{\"event\":\"stopped\",\"reason\":\"capture-busy\",\"node\":%" PRIu32 "}", helper->busy_node);
 }
 
+// Report the reader now: by the time the drain finishes it may have reconnected under a new node.
+static void yield_to_reader(struct helper *helper)
+{
+    emit("{\"event\":\"reader\",\"node\":%" PRIu32 "}", helper->busy_node);
+    stop_capture(helper, AFTER_NONE, "capture-busy");
+}
+
 static void on_registry_global(void *userdata, uint32_t id, uint32_t permissions, const char *type,
     uint32_t version, const struct spa_dict *props)
 {
@@ -728,7 +735,7 @@ static void on_registry_global(void *userdata, uint32_t id, uint32_t permissions
             parse_id(spa_dict_lookup(props, PW_KEY_LINK_INPUT_NODE)),
         };
         if (helper->capture == CAPTURE_ON && foreign_consumer(helper))
-            stop_capture(helper, AFTER_NONE, "capture-busy");
+            yield_to_reader(helper);
     }
 }
 
@@ -919,7 +926,7 @@ static void on_state_changed(void *userdata, enum pw_stream_state previous,
         stop_capture(helper, AFTER_NONE, "stream-error");
     } else if (state == PW_STREAM_STATE_STREAMING && helper->capture == CAPTURE_ON &&
                foreign_consumer(helper)) {
-        stop_capture(helper, AFTER_NONE, "capture-busy");
+        yield_to_reader(helper);
     }
 }
 

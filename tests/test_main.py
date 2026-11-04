@@ -294,6 +294,17 @@ class PluginTests(unittest.IsolatedAsyncioTestCase):
             await asyncio.sleep(0)
         decky.emit.assert_any_await("floater_closed", {"reason": "capture-busy", "service": "lights.service"})
 
+    async def test_reader_reported_before_the_drain_is_named_after_it_reconnects(self):
+        self.readers[90] = "lights.service"
+        self.plugin._state["active"] = True
+        await self.plugin._on_event({"event": "reader", "node": 90})
+        await asyncio.sleep(0)
+        del self.readers[90]  # The reader has reconnected under a new node.
+        await self.plugin._on_event({"event": "stopped", "reason": "capture-busy", "node": 90})
+        for _ in range(3):
+            await asyncio.sleep(0)
+        decky.emit.assert_any_await("floater_closed", {"reason": "capture-busy", "service": "lights.service"})
+
     async def test_user_closing_is_not_announced(self):
         self.plugin._state["active"] = True
         await self.plugin._on_event({"event": "stopped", "reason": "hidden"})
