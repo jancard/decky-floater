@@ -286,6 +286,20 @@ class PluginTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.plugin._state["reason"], "source-closed")
         self.assertEqual(self.systemctl[-1], ("--user", "start", "lights.service"))
 
+    async def test_unexpected_close_is_announced_with_the_reader_that_took_the_stream(self):
+        self.readers[90] = "lights.service"
+        self.plugin._state["active"] = True
+        await self.plugin._on_event({"event": "stopped", "reason": "capture-busy", "node": 90})
+        for _ in range(3):
+            await asyncio.sleep(0)
+        decky.emit.assert_any_await("floater_closed", {"reason": "capture-busy", "service": "lights.service"})
+
+    async def test_user_closing_is_not_announced(self):
+        self.plugin._state["active"] = True
+        await self.plugin._on_event({"event": "stopped", "reason": "hidden"})
+        await asyncio.sleep(0)
+        self.assertNotIn("floater_closed", [call.args[0] for call in decky.emit.await_args_list])
+
     async def test_settings_from_older_versions_do_not_discard_the_rest(self):
         Path(self.settings_dir.name, "settings.json").write_text(
             json.dumps({"corner": "top-left", "border": 4, "retired_option": True}))

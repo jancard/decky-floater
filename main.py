@@ -405,12 +405,21 @@ class Plugin:
             if was_active and reason not in ("hidden", "quit"):
                 asyncio.create_task(self._restore_services())
                 asyncio.create_task(self._restore_audio())
+                asyncio.create_task(self._announce_closed(reason, event.get("node")))
         elif kind == "error":
             decky.logger.error("helper error: %s", event.get("message"))
             return
         else:
             return
         await self._emit_state()
+
+    async def _announce_closed(self, reason, node):
+        """Tell the frontend why Picture in Picture closed without the user closing it."""
+        service = await self._reader_service(node) if reason == "capture-busy" else None
+        try:
+            await decky.emit("floater_closed", {"reason": reason, "service": service})
+        except Exception as error:
+            decky.logger.debug("could not emit closed: %s", error)
 
     async def _emit_state(self):
         try:

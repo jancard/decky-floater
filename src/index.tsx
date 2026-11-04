@@ -363,10 +363,23 @@ function Content() {
   );
 }
 
-export default definePlugin(() => ({
-  name: "Floater",
-  titleView: <div className={staticClasses.Title}>Floater</div>,
-  content: <Content />,
-  icon: <MdPictureInPictureAlt />,
-  onDismount() {},
-}));
+export default definePlugin(() => {
+  // Registered for the plugin's lifetime so the toast also appears while the panel is closed.
+  const onClosed = ({ reason, service }: { reason: string; service: string | null }) =>
+    toaster.toast({
+      title: "Picture in Picture closed",
+      body: service
+        ? `${service} started using Gamescope's capture stream`
+        : STOP_REASONS[reason] ?? `Stopped: ${reason}`,
+    });
+  addEventListener("floater_closed", onClosed);
+  return {
+    name: "Floater",
+    titleView: <div className={staticClasses.Title}>Floater</div>,
+    content: <Content />,
+    icon: <MdPictureInPictureAlt />,
+    onDismount() {
+      removeEventListener("floater_closed", onClosed);
+    },
+  };
+});
