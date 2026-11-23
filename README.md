@@ -80,7 +80,7 @@ pnpm test           # Python and helper unit tests
 pnpm run package    # builds dist/, the helper, and release/floater-vX.Y.Z.zip
 ```
 
-The Decky Plugin Store builds the helper with `backend/Dockerfile` in the SteamOS `holo-base` image. GitHub Actions does the same for every change (`scripts/ci.sh`), and a weekly job checks new Gamescope and MangoHud releases for the interfaces Floater depends on (`scripts/compat.json`).
+The Decky Plugin Store builds the helper with `backend/Dockerfile` in the SteamOS `holo-base` image. GitHub Actions does the same for every change (`scripts/ci.sh`), and a weekly job checks the Gamescope in SteamOS stable and new MangoHud releases for the interfaces Floater depends on (`scripts/compat.json`).
 
 ## Contributing
 

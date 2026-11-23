@@ -1,7 +1,8 @@
 {
   "gamescope": {
     "repo": "ValveSoftware/gamescope",
-    "verified": "3.16.25",
+    "steamos_package": "gamescope",
+    "verified": "3.16.30.2",
     "markers": {
       "PipeWire stream named gamescope": "pw_stream_new\\([^,]+,\\s*\"gamescope\"",
       "requested_size format key 0x70000": "SPA_FORMAT_VIDEO_requested_size\\s*=\\s*0x70000",

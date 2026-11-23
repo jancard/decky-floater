@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-holo
-      - name: Check the newest Gamescope and MangoHud
+      - name: Check SteamOS stable's Gamescope and the newest MangoHud
         run: python3 scripts/compat-check.py
       - name: Build against today's SteamOS image
         if: ${{ !cancelled() }}
@@ -46,5 +46,5 @@ jobs:
             gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body "Failed again: $RUN_URL"
           else
             gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body \
-              "The weekly check found a newer Gamescope or MangoHud, a missing interface, or a build failure: $RUN_URL"
+              "The weekly check found a Gamescope change in SteamOS stable, a newer MangoHud, a missing interface, or a build failure: $RUN_URL"
           fi
